@@ -8,7 +8,7 @@ var baseOuterRadius = 4.74;
 var baseTiers;
 
 function initBase() {
-    // 아래 테두리, 가운데 몸통, 위 테두리 순서로 정점 버퍼를 만든다.
+    // 받침대는 아래부터 세 단이다. 각 단에서 아래 반지름, 위 반지름, 높이를 순서대로 바꾼다.
     baseTiers = [
         { mesh: createCylinder(baseOuterRadius, baseOuterRadius, 0.29), y: baseBottomY, tone: 0.79 },
         { mesh: createCylinder(4.53, 3.97, 0.79), y: -2.86, tone: 1.00 },

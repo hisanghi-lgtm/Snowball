@@ -1,7 +1,7 @@
 
 "use strict";
 
-// 단위 구에 크기변환과 이동을 적용해 토끼의 각 부위를 그린다.
+// drawPart()에서 앞의 세 숫자는 위치(x, y, z), 뒤의 세 숫자는 축별 크기다.
 function drawRabbit(viewMatrix) {
 
     bindSphereBuffers();
@@ -30,7 +30,6 @@ function drawRabbit(viewMatrix) {
 
     gl.uniform1i(gl.getUniformLocation(program, "faceTexture"), 0);
 
-    // 머리를 그리는 동안만 정점 변형과 텍스쳐 매핑을 켠다.
     gl.uniform1i(useHeadShapeLoc, 1);
     gl.uniform1i(useFaceTextureLoc, 1);
 
@@ -42,10 +41,10 @@ function drawRabbit(viewMatrix) {
     // 2. 당근 코
     setMaterial(carrotAmbient, carrotDiffuse, carrotSpecular);
 
-    // 원뿔의 꼭짓점이 앞쪽(+Z)을 향하도록 회전한다.
+    // 당근 코를 옮기려면 위치 값을 바꾼다. 그 뒤는 회전각과 크기이며 +Z가 앞쪽이다.
     drawCustomMeshRotated(viewMatrix, conePointBuffer, coneNormalBuffer, coneVertexCount, 0.0, 0.40, 1.00, 90, 0, 0, 0.30, 0.78, 0.30);
 
-    // 원뿔 버퍼에서 구형 버퍼로 복구
+    // 당근 코를 그린 뒤 몸통에 쓸 구 버퍼를 다시 연결한다.
     bindSphereBuffers();
 
     // 3. 몸통
@@ -93,11 +92,9 @@ function drawRabbit(viewMatrix) {
 
     drawPart(viewMatrix, 0.0, -0.60, 0.60, 0.09, 0.09, 0.09);
 
-    // 마지막에 구형 버퍼 유지
     bindSphereBuffers();
 }
 
-// 회전 가능한 원뿔 메시 그리기
 function drawCustomMeshRotated(
     viewMatrix,
     pointBuffer,
@@ -121,12 +118,9 @@ function drawCustomMeshRotated(
 
     modelMatrix = mult(modelMatrix, scalem(sx, sy, sz));
 
-    // 관측 행렬과 모델 행렬을 곱해 모델-뷰 행렬을 만든다.
     modelViewMatrix = mult(viewMatrix, modelMatrix);
 
     gl.uniformMatrix4fv(modelViewMatrixLoc, false, flatten(modelViewMatrix));
-
-    // 크기변환과 회전이 반영된 법선 행렬
 
     var rotationMatrix = mult(rotate(rx, vec3(1, 0, 0)), mult(rotate(ry, vec3(0, 1, 0)), rotate(rz, vec3(0, 0, 1))));
 
@@ -154,6 +148,5 @@ function drawCustomMeshRotated(
 
     gl.drawArrays(gl.TRIANGLES, 0, vertexCount);
 
-    // 다시 구형 버퍼로 복구
     bindSphereBuffers();
 }

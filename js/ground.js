@@ -1,10 +1,9 @@
 
 "use strict";
 
-// 단위 구를 y축 방향으로 눌러 눈 바닥과 눈더미를 만든다.
+// 구의 y축 크기를 줄여 납작한 눈 바닥을 만든다.
 function drawGround(viewMatrix) {
 
-    // 얼굴 텍스쳐와 방울 문양은 눈 바닥에 적용하지 않는다.
     gl.uniform1i(useFaceTextureLoc, 0);
     gl.uniform1i(useHeadShapeLoc, 0);
     gl.uniform1i(useBellMarkLoc, 0);
@@ -23,7 +22,7 @@ function drawGround(viewMatrix) {
     var blueDiffuse = vec4(0.90, 0.96, 1.0, 1.0);
     var blueSpecular = vec4(0.1, 0.1, 0.1, 1.0);
 
-    // 1. 기본 눈 바닥
+    // 1. 기본 눈 바닥. drawPart()의 마지막 세 값은 x, y, z축 크기다.
     setMaterial(snowAmbient, snowDiffuse, snowSpecular);
 
     // x축과 z축으로 같은 크기변환을 적용해 바닥을 원형으로 만든다.
@@ -32,7 +31,7 @@ function drawGround(viewMatrix) {
     // 2. 토끼 주변에 쌓인 눈
     setMaterial(moundAmbient, moundDiffuse, moundSpecular);
 
-    // 가운데 눈더미를 토끼 앞으로 옮겨 발이 눈에 묻히게 한다.
+    // 가운데 눈더미는 토끼 발이 조금 가려지도록 앞쪽에 둔다.
     drawPart(viewMatrix, 0.0, -1.48, 0.30, 0.95, 0.78, 0.78);
 
     // 왼쪽 작은 눈더미
@@ -50,7 +49,7 @@ function drawGround(viewMatrix) {
     // 눈 위 단추
     drawPart(viewMatrix, 0.0, -1.10, 0.94, 0.08, 0.08, 0.08);
 
-    // 3. 눈 바닥에 자연스러운 굴곡 추가
+    // 3. 바닥 주변의 낮은 눈더미
     setMaterial(blueAmbient, blueDiffuse, blueSpecular);
 
     // 트리 뒤쪽의 낮은 눈더미

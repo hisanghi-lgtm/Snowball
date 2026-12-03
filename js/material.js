@@ -1,7 +1,6 @@
 
 "use strict";
 
-// 주변광, 확산 반사, 집중 반사에 쓰는 광원과 재질의 곱
 var ambientProduct;
 var diffuseProduct;
 var specularProduct;
@@ -21,7 +20,6 @@ var blackButtonAmbient = vec4(0.12, 0.12, 0.12, 1.0);
 var blackButtonDiffuse = vec4(0.18, 0.18, 0.18, 1.0);
 var blackButtonSpecular = vec4(0.35, 0.35, 0.35, 1.0);
 
-// 광원 색과 재질의 반사 계수를 성분별로 곱해 셰이더에 보낸다.
 function setMaterial(a, d, s) {
     materialAmbient = a;
     materialDiffuse = d;
@@ -38,7 +36,6 @@ function setMaterial(a, d, s) {
     gl.uniform4fv(gl.getUniformLocation(program, "specularProduct"), flatten(specularProduct));
 }
 
-// 단위 구에 크기변환과 이동을 적용하고 관측 행렬과 곱한다.
 function drawPart(viewMatrix, x, y, z, sx, sy, sz) {
     modelViewMatrix = mult(viewMatrix, mult(translate(x, y, z), scalem(sx, sy, sz)));
 

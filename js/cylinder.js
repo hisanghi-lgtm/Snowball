@@ -1,6 +1,5 @@
 "use strict";
 
-// 위아래 원 둘레의 정점을 삼각형으로 연결해 받침대 한 단을 만든다.
 function createCylinder(bottomRadius, topRadius, height) {
     var positions = [];
     var normals = [];
@@ -49,7 +48,6 @@ function createSnowballMesh(positions, normals) {
     };
 }
 
-// 도형 크기는 정점 좌표에 이미 반영되어 모델-뷰 행렬에는 이동만 추가한다.
 function drawSnowballMesh(mesh, viewMatrix, x, y) {
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.positionBuffer);
     gl.vertexAttribPointer(vPositionLoc, 4, gl.FLOAT, false, 0, 0);

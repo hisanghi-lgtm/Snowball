@@ -1,7 +1,6 @@
 
 "use strict";
 
-// 정사면체를 재귀적으로 분할해 단위 구를 만든다.
 var numTimesToSubdivide = 5;
 var index = 0;
 
@@ -57,7 +56,6 @@ function tetrahedron(a, b, c, d, n) {
     divideTriangle(a, c, d, n);
 }
 
-// 분할 결과를 정점 위치 버퍼와 법선 버퍼에 올린다.
 function updateSphere() {
     index = 0;
     pointsArray = [];
@@ -72,7 +70,6 @@ function updateSphere() {
     gl.bufferData(gl.ARRAY_BUFFER, flatten(pointsArray), gl.STATIC_DRAW);
 }
 
-// 구를 그리기 전에 정점 위치와 법선 버퍼를 정점 속성에 연결한다.
 function bindSphereBuffers() {
     gl.bindBuffer(gl.ARRAY_BUFFER, nBuffer);
     gl.vertexAttribPointer(vNormalLoc, 4, gl.FLOAT, false, 0, 0);

@@ -3,7 +3,6 @@
 
 var faceTexture;
 
-// 얼굴 PNG를 2차원 텍스쳐로 불러온다.
 function createFaceTexture() {
     faceTexture = gl.createTexture();
 
@@ -32,7 +31,6 @@ function createFaceTexture() {
 
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-    // 이미지가 로드되면 임시 텍스쳐의 내용을 교체한다.
     var image = new Image();
 
     image.onload = function() {

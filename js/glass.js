@@ -53,13 +53,12 @@ function initGlass() {
 }
 
 function drawGlass(viewMatrix) {
-    // 깊이 검사는 켜 둔 상태에서 유리의 깊이 쓰기만 끈다.
+    // 깊이 검사는 유지하고, 유리를 그리는 동안 깊이 쓰기만 끈다.
     gl.enable(gl.BLEND);
-    // 유리의 알파 값으로 RGB를 섞고 캔버스의 알파는 1로 유지한다.
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.enable(gl.CULL_FACE);
-    // 관측자 쪽 표면만 남겨 같은 곳에 유리가 두 번 섞이는 것을 막는다.
+    // 유리 앞면만 그려 같은 픽셀에 앞면과 뒷면의 색이 겹치지 않게 한다.
     gl.cullFace(gl.BACK);
 
     gl.uniform1i(useGlassLoc, 1);

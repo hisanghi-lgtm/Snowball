@@ -8,7 +8,6 @@ var showGlass = true;
 var showSnow = true;
 var lastFrameTime;
 
-// 셰이더에 전달할 행렬과 uniform 위치
 var modelViewMatrix;
 var projectionMatrix;
 var modelViewMatrixLoc;
@@ -25,7 +24,6 @@ var useGlassLoc;
 var vPositionLoc;
 var vNormalLoc;
 
-// WebGL 컨텍스트, 셰이더 프로그램, 정점 속성 초기화
 window.onload = function init() {
     canvas = document.getElementById("gl-canvas");
 
@@ -65,7 +63,6 @@ window.onload = function init() {
     useWoodLoc = gl.getUniformLocation(program, "useWood");
     useGlassLoc = gl.getUniformLocation(program, "useGlass");
 
-    // 캐릭터 전용 셰이더 기능은 해당 부위를 그릴 때만 켠다.
     gl.uniform1i(useFaceTextureLoc, 0);
     gl.uniform1i(useHeadShapeLoc, 0);
     gl.uniform1i(useBellMarkLoc, 0);
@@ -88,7 +85,6 @@ window.onload = function init() {
     gl.vertexAttribPointer(vPositionLoc, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(vPositionLoc);
 
-    // 단위 구와 장면에 사용할 도형의 버퍼를 준비한다.
     updateSphere();
 
     initTreeModels();
@@ -108,11 +104,9 @@ window.onload = function init() {
         snowButton.textContent = showSnow ? "눈 내리기 끄기" : "눈 내리기 켜기";
     };
 
-    // 드래그는 관측 각도, 휠은 직교 투영 범위를 바꾼다.
     setupMouseDrag(canvas);
     setupMouseZoom(canvas);
 
-    // 평행광 방향과 재질의 반짝임 계수를 전달한다.
     gl.uniform4fv(gl.getUniformLocation(program, "lightPosition"), flatten(lightPosition));
 
     gl.uniform1f(gl.getUniformLocation(program, "shininess"), materialShininess);
@@ -120,7 +114,6 @@ window.onload = function init() {
     window.requestAnimFrame(render);
 };
 
-// 캔버스 표시 크기에 맞게 그리기 버퍼와 뷰포트를 조정한다.
 function resizeCanvas() {
     var pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * pixelRatio));
@@ -128,7 +121,6 @@ function resizeCanvas() {
     gl.viewport(0, 0, canvas.width, canvas.height);
 }
 
-// 프레임마다 눈송이 위치를 갱신하고 장면을 다시 그린다.
 function render() {
     var now = performance.now();
     var deltaSeconds = lastFrameTime === undefined
@@ -148,7 +140,6 @@ function render() {
     var glassExtent = glassRadius + Math.abs(at[1] - glassCenterY) * Math.cos(phi);
     var halfSize = Math.max(baseOuterRadius, baseExtent, glassExtent) + 0.22;
 
-    // 기본 크기는 이전과 비슷하게 두고 확대하면 화면 전체를 사용한다.
     var shortSide = Math.min(canvas.clientWidth, canvas.clientHeight);
     var initialSceneSize = Math.max(1, Math.min(680, shortSide - 24));
     var halfShortSide = halfSize * 1.18 * shortSide /
@@ -157,7 +148,7 @@ function render() {
     var halfWidth = halfShortSide * Math.max(1.0, aspect);
     var halfHeight = halfShortSide * Math.max(1.0, 1.0 / aspect);
 
-    // 관측 볼륨을 화면 비율에 맞춰 구가 타원으로 보이지 않게 한다.
+    // 창 비율에 맞춰 투영 범위를 조정해 구가 가로로 늘어나지 않게 한다.
     projectionMatrix = ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, near + radius, far + radius);
 
     gl.uniformMatrix4fv(projectionMatrixLoc, false, flatten(projectionMatrix));
@@ -175,7 +166,6 @@ function render() {
     }
 
     // * AI 도움을 받은 유리 외피 렌더링 순서 *
-    // 불투명한 장면을 그린 뒤 외피를 알파 블렌딩한다.
     if (showGlass) {
         drawGlass(viewMatrix);
     }

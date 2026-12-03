@@ -1,6 +1,5 @@
 "use strict";
 
-// 원뿔과 별의 정점 위치 버퍼, 법선 버퍼
 var conePointBuffer;
 var coneNormalBuffer;
 var coneVertexCount = 0;
@@ -18,7 +17,6 @@ function makeNormal4(x, y, z) {
 }
 
 function getFaceNormal(a, b, c) {
-    // 두 변의 외적을 정규화해 삼각형 면의 법선 벡터를 구한다.
     var u = subtract(
         vec3(b[0], b[1], b[2]),
         vec3(a[0], a[1], a[2])
@@ -50,7 +48,6 @@ function pushQuadData(points, normals, a, b, c, d) {
     pushTriangleData(points, normals, a, c, d);
 }
 
-// 꼭짓점과 밑면 둘레를 삼각형으로 연결해 원뿔을 만든다.
 function createConeGeometry(slices) {
     var points = [];
     var normals = [];
@@ -67,10 +64,8 @@ function createConeGeometry(slices) {
 
         var p2 = makePoint(r * Math.cos(a2), -0.5, r * Math.sin(a2));
 
-        // 옆면
         pushTriangleData(points, normals, apex, p1, p2);
 
-        // 밑면
         pushTriangleData(points, normals, baseCenter, p2, p1);
     }
 
@@ -80,7 +75,6 @@ function createConeGeometry(slices) {
     };
 }
 
-// 안쪽·바깥쪽 정점을 번갈아 놓고 앞면, 뒷면, 옆면을 잇는다.
 function createStarGeometry() {
     var points = [];
     var normals = [];
@@ -109,7 +103,6 @@ function createStarGeometry() {
     for (var j = 0; j < 10; j++) {
         var next = (j + 1) % 10;
 
-        // 앞면
         pushTriangleData(
             points, normals,
             centerFront,
@@ -117,7 +110,6 @@ function createStarGeometry() {
             front[next]
         );
 
-        // 뒷면
         pushTriangleData(
             points, normals,
             centerBack,
@@ -125,7 +117,6 @@ function createStarGeometry() {
             back[j]
         );
 
-        // 옆면
         pushQuadData(
             points, normals,
             front[j],
@@ -142,7 +133,6 @@ function createStarGeometry() {
 }
 
 function initTreeModels() {
-    // 원뿔의 정점과 법선 데이터를 전송한다.
     var cone = createConeGeometry(32);
     coneVertexCount = cone.points.length;
 
@@ -154,7 +144,6 @@ function initTreeModels() {
     gl.bindBuffer(gl.ARRAY_BUFFER, coneNormalBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(cone.normals), gl.STATIC_DRAW);
 
-    // 별의 정점과 법선 데이터를 전송한다.
     var star = createStarGeometry();
     starVertexCount = star.points.length;
 
@@ -167,7 +156,6 @@ function initTreeModels() {
     gl.bufferData(gl.ARRAY_BUFFER, flatten(star.normals), gl.STATIC_DRAW);
 }
 
-// 원뿔이나 별의 버퍼를 정점 속성에 연결한다.
 function bindCustomBuffers(pointBuffer, normalBuffer) {
     gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
     gl.vertexAttribPointer(vNormalLoc, 4, gl.FLOAT, false, 0, 0);
@@ -178,7 +166,6 @@ function bindCustomBuffers(pointBuffer, normalBuffer) {
     gl.enableVertexAttribArray(vPositionLoc);
 }
 
-// 도형의 정점 속성을 연결하고 모델-뷰 행렬을 적용한다.
 function drawCustomMesh(
     viewMatrix,
     pointBuffer,
@@ -218,15 +205,14 @@ function drawCustomMesh(
 
 function drawTree(viewMatrix) {
 
-    // 다른 객체의 텍스쳐와 문양 해제
     gl.uniform1i(useFaceTextureLoc, 0);
     gl.uniform1i(useHeadShapeLoc, 0);
     gl.uniform1i(useBellMarkLoc, 0);
 
+    // 트리 전체를 옮길 때는 treeX, treeZ, treeYOffset을 바꾼다.
     var treeX = 2.2;
     var treeZ = 0.0;
 
-    // 눈 위로 트리를 올릴 높이
     var treeYOffset = 0.3;
 
     var greenAmbient = vec4(0.42, 0.72, 0.45, 1.0);
@@ -260,7 +246,7 @@ function drawTree(viewMatrix) {
 
     drawPart(viewMatrix, treeX, -1.35 + treeYOffset, treeZ, 0.28, 0.48, 0.24);
 
-    // 2. 초록색 삼단 트리
+    // 2. 트리 각 층의 위치와 크기. 여기서 바꾸면 아래 treeLayers도 같이 맞춘다.
     setMaterial(greenAmbient, greenDiffuse, greenSpecular);
 
     // 1층: 가장 아래
@@ -280,16 +266,16 @@ function drawTree(viewMatrix) {
     // 4. 크리스마스 장식 공
     bindSphereBuffers();
 
+    // 장식 공 크기
     var decoSize = 0.14;
 
-    // 각 층의 중심 위치와 크기
+    // 장식 공을 놓을 때도 각 층의 [중심 y, 너비, 높이, 깊이]가 필요하다.
     var treeLayers = [
         [-0.55, 2.60, 1.40, 2.20],
         [0.35, 2.00, 1.35, 1.70],
         [1.10, 1.45, 1.00, 1.25]
     ];
 
-    // 층별 높이 비율과 각도를 정해 원뿔 표면에 장식 10개를 배치한다.
     // [층 번호, 높이 비율, 각도, 색상]
     var decorations = [
         // 1층: 4개
@@ -315,7 +301,6 @@ function drawTree(viewMatrix) {
         yellow: [yellowAmbient, yellowDiffuse, yellowSpecular]
     };
 
-    // 5. 장식 공 그리기
     for (var i = 0; i < decorations.length; i++) {
 
         var deco = decorations[i];
@@ -330,11 +315,10 @@ function drawTree(viewMatrix) {
 
         var angle = deco[2] * Math.PI / 180.0;
 
-        // 해당 높이의 원뿔 반지름 계산
         var radiusX = (width / 2.0) * (1.0 - t);
         var radiusZ = (depth / 2.0) * (1.0 - t);
 
-        // 장식이 표면에 살짝 걸치도록 설정
+        // 장식 공이 잎에 묻히지 않도록 표면에서 조금 띄운다.
         var surfaceOffset = 0.07;
 
         var x = treeX +
@@ -358,6 +342,5 @@ function drawTree(viewMatrix) {
         drawPart(viewMatrix, x, y, z, decoSize, decoSize, decoSize);
     }
 
-    // 다음 객체를 위해 구형 메시 버퍼 복구
     bindSphereBuffers();
 }

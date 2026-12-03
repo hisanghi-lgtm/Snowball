@@ -33,14 +33,12 @@ function limitPhi() {
     }
 }
 
-// 두 각도로 관측 위치를 정하고 lookAt()으로 관측 행렬을 구한다.
 function getViewMatrix() {
     eye = add(at, vec3(radius * Math.sin(theta) * Math.cos(phi), radius * Math.sin(phi), radius * Math.cos(theta) * Math.cos(phi)));
 
     return lookAt(eye, at, up);
 }
 
-// 마우스 드래그 회전 설정
 function setupMouseDrag(canvas) {
 
     // 터치 기기에서도 드래그 가능하도록 설정
@@ -100,7 +98,6 @@ function setupMouseDrag(canvas) {
     });
 }
 
-// 휠 방향에 따라 직교 투영의 확대 배율을 조절한다.
 function setupMouseZoom(canvas) {
     canvas.addEventListener("wheel", function(event) {
         if (event.ctrlKey || event.metaKey || event.deltaY === 0) {
