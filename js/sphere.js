@@ -11,12 +11,10 @@ var normalsArray = [];
 var nBuffer;
 var vBuffer;
 
-// 정사면체 정점
 var va = vec4(0.0, 0.0, -1.0, 1);
 var vb = vec4(0.0, 0.942809, 0.333333, 1);
 var vc = vec4(-0.816497, -0.471405, 0.333333, 1);
 var vd = vec4(0.816497, -0.471405, 0.333333, 1);
-
 
 // 단위 구에서는 원점에서 정점으로 향하는 벡터가 정점 법선이다.
 function triangle(a, b, c) {
@@ -30,7 +28,6 @@ function triangle(a, b, c) {
 
     index += 3;
 }
-
 
 // 변의 중점을 정규화해서 단위 구 표면으로 옮기고 면을 네 개로 나눈다.
 function divideTriangle(a, b, c, count) {
@@ -53,15 +50,12 @@ function divideTriangle(a, b, c, count) {
     }
 }
 
-
-// 정사면체의 네 면을 각각 분할한다.
 function tetrahedron(a, b, c, d, n) {
     divideTriangle(a, b, c, n);
     divideTriangle(d, c, b, n);
     divideTriangle(a, d, b, n);
     divideTriangle(a, c, d, n);
 }
-
 
 // 분할 결과를 정점 위치 버퍼와 법선 버퍼에 올린다.
 function updateSphere() {
@@ -71,21 +65,11 @@ function updateSphere() {
 
     tetrahedron(va, vb, vc, vd, numTimesToSubdivide);
 
-    // 법선 데이터 저장
     gl.bindBuffer(gl.ARRAY_BUFFER, nBuffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        flatten(normalsArray),
-        gl.STATIC_DRAW
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(normalsArray), gl.STATIC_DRAW);
 
-    // 정점 데이터 저장
     gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        flatten(pointsArray),
-        gl.STATIC_DRAW
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(pointsArray), gl.STATIC_DRAW);
 }
 
 // 구를 그리기 전에 정점 위치와 법선 버퍼를 정점 속성에 연결한다.

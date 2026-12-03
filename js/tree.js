@@ -9,7 +9,6 @@ var starPointBuffer;
 var starNormalBuffer;
 var starVertexCount = 0;
 
-// 기본 도형 생성 함수
 function makePoint(x, y, z) {
     return vec4(x, y, z, 1.0);
 }
@@ -64,17 +63,9 @@ function createConeGeometry(slices) {
         var a1 = 2.0 * Math.PI * i / slices;
         var a2 = 2.0 * Math.PI * (i + 1) / slices;
 
-        var p1 = makePoint(
-            r * Math.cos(a1),
-            -0.5,
-            r * Math.sin(a1)
-        );
+        var p1 = makePoint(r * Math.cos(a1), -0.5, r * Math.sin(a1));
 
-        var p2 = makePoint(
-            r * Math.cos(a2),
-            -0.5,
-            r * Math.sin(a2)
-        );
+        var p2 = makePoint(r * Math.cos(a2), -0.5, r * Math.sin(a2));
 
         // 옆면
         pushTriangleData(points, normals, apex, p1, p2);
@@ -150,7 +141,6 @@ function createStarGeometry() {
     };
 }
 
-// 버퍼 초기화
 function initTreeModels() {
     // 원뿔의 정점과 법선 데이터를 전송한다.
     var cone = createConeGeometry(32);
@@ -158,19 +148,11 @@ function initTreeModels() {
 
     conePointBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, conePointBuffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        flatten(cone.points),
-        gl.STATIC_DRAW
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(cone.points), gl.STATIC_DRAW);
 
     coneNormalBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, coneNormalBuffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        flatten(cone.normals),
-        gl.STATIC_DRAW
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(cone.normals), gl.STATIC_DRAW);
 
     // 별의 정점과 법선 데이터를 전송한다.
     var star = createStarGeometry();
@@ -178,19 +160,11 @@ function initTreeModels() {
 
     starPointBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, starPointBuffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        flatten(star.points),
-        gl.STATIC_DRAW
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(star.points), gl.STATIC_DRAW);
 
     starNormalBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, starNormalBuffer);
-    gl.bufferData(
-        gl.ARRAY_BUFFER,
-        flatten(star.normals),
-        gl.STATIC_DRAW
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(star.normals), gl.STATIC_DRAW);
 }
 
 // 원뿔이나 별의 버퍼를 정점 속성에 연결한다.
@@ -215,19 +189,9 @@ function drawCustomMesh(
 ) {
     bindCustomBuffers(pointBuffer, normalBuffer);
 
-    modelViewMatrix = mult(
-        viewMatrix,
-        mult(
-            translate(x, y, z),
-            scalem(sx, sy, sz)
-        )
-    );
+    modelViewMatrix = mult(viewMatrix, mult(translate(x, y, z), scalem(sx, sy, sz)));
 
-    gl.uniformMatrix4fv(
-        modelViewMatrixLoc,
-        false,
-        flatten(modelViewMatrix)
-    );
+    gl.uniformMatrix4fv(modelViewMatrixLoc, false, flatten(modelViewMatrix));
 
     normalMatrix = [
         vec3(
@@ -247,16 +211,10 @@ function drawCustomMesh(
         )
     ];
 
-    gl.uniformMatrix3fv(
-        normalMatrixLoc,
-        false,
-        flatten(normalMatrix)
-    );
+    gl.uniformMatrix3fv(normalMatrixLoc, false, flatten(normalMatrix));
 
     gl.drawArrays(gl.TRIANGLES, 0, count);
 }
-
-// 트리 그리기
 
 function drawTree(viewMatrix) {
 
@@ -265,39 +223,32 @@ function drawTree(viewMatrix) {
     gl.uniform1i(useHeadShapeLoc, 0);
     gl.uniform1i(useBellMarkLoc, 0);
 
-    // 트리 전체 위치
     var treeX = 2.2;
     var treeZ = 0.0;
 
     // 눈 위로 트리를 올릴 높이
     var treeYOffset = 0.3;
 
-    // 초록색 나뭇잎
     var greenAmbient = vec4(0.42, 0.72, 0.45, 1.0);
     var greenDiffuse = vec4(0.42, 0.72, 0.45, 1.0);
     var greenSpecular = vec4(0.10, 0.10, 0.10, 1.0);
 
-    // 갈색 나무줄기
     var brownAmbient = vec4(0.55, 0.35, 0.28, 1.0);
     var brownDiffuse = vec4(0.55, 0.35, 0.28, 1.0);
     var brownSpecular = vec4(0.08, 0.08, 0.08, 1.0);
 
-    // 노란색 별
     var starAmbient = vec4(0.95, 0.85, 0.40, 1.0);
     var starDiffuse = vec4(0.95, 0.85, 0.40, 1.0);
     var starSpecular = vec4(0.35, 0.35, 0.20, 1.0);
 
-    // 빨간색 장식
     var redAmbient = vec4(0.95, 0.30, 0.45, 1.0);
     var redDiffuse = vec4(0.95, 0.30, 0.45, 1.0);
     var redSpecular = vec4(0.30, 0.30, 0.30, 1.0);
 
-    // 파란색 장식
     var blueAmbient = vec4(0.45, 0.85, 0.95, 1.0);
     var blueDiffuse = vec4(0.45, 0.85, 0.95, 1.0);
     var blueSpecular = vec4(0.30, 0.30, 0.30, 1.0);
 
-    // 노란색 장식
     var yellowAmbient = vec4(0.98, 0.82, 0.45, 1.0);
     var yellowDiffuse = vec4(0.98, 0.82, 0.45, 1.0);
     var yellowSpecular = vec4(0.30, 0.30, 0.30, 1.0);
@@ -305,75 +256,30 @@ function drawTree(viewMatrix) {
     // 1. 나무줄기
     bindSphereBuffers();
 
-    setMaterial(
-        brownAmbient,
-        brownDiffuse,
-        brownSpecular
-    );
+    setMaterial(brownAmbient, brownDiffuse, brownSpecular);
 
-    drawPart(
-        viewMatrix,
-        treeX, -1.35 + treeYOffset, treeZ,
-        0.28, 0.48, 0.24
-    );
+    drawPart(viewMatrix, treeX, -1.35 + treeYOffset, treeZ, 0.28, 0.48, 0.24);
 
     // 2. 초록색 삼단 트리
-    setMaterial(
-        greenAmbient,
-        greenDiffuse,
-        greenSpecular
-    );
+    setMaterial(greenAmbient, greenDiffuse, greenSpecular);
 
     // 1층: 가장 아래
-    drawCustomMesh(
-        viewMatrix,
-        conePointBuffer,
-        coneNormalBuffer,
-        coneVertexCount,
-        treeX, -0.55 + treeYOffset, treeZ,
-        2.60, 1.40, 2.20
-    );
+    drawCustomMesh(viewMatrix, conePointBuffer, coneNormalBuffer, coneVertexCount, treeX, -0.55 + treeYOffset, treeZ, 2.60, 1.40, 2.20);
 
     // 2층: 가운데
-    drawCustomMesh(
-        viewMatrix,
-        conePointBuffer,
-        coneNormalBuffer,
-        coneVertexCount,
-        treeX, 0.35 + treeYOffset, treeZ,
-        2.00, 1.35, 1.70
-    );
+    drawCustomMesh(viewMatrix, conePointBuffer, coneNormalBuffer, coneVertexCount, treeX, 0.35 + treeYOffset, treeZ, 2.00, 1.35, 1.70);
 
     // 3층: 가장 위
-    drawCustomMesh(
-        viewMatrix,
-        conePointBuffer,
-        coneNormalBuffer,
-        coneVertexCount,
-        treeX, 1.10 + treeYOffset, treeZ,
-        1.45, 1.00, 1.25
-    );
+    drawCustomMesh(viewMatrix, conePointBuffer, coneNormalBuffer, coneVertexCount, treeX, 1.10 + treeYOffset, treeZ, 1.45, 1.00, 1.25);
 
     // 3. 꼭대기 별 장식
-    setMaterial(
-        starAmbient,
-        starDiffuse,
-        starSpecular
-    );
+    setMaterial(starAmbient, starDiffuse, starSpecular);
 
-    drawCustomMesh(
-        viewMatrix,
-        starPointBuffer,
-        starNormalBuffer,
-        starVertexCount,
-        treeX, 1.78 + treeYOffset, treeZ,
-        0.55, 0.55, 0.24
-    );
+    drawCustomMesh(viewMatrix, starPointBuffer, starNormalBuffer, starVertexCount, treeX, 1.78 + treeYOffset, treeZ, 0.55, 0.55, 0.24);
 
     // 4. 크리스마스 장식 공
     bindSphereBuffers();
 
-    // 모든 장식 공 크기 통일
     var decoSize = 0.14;
 
     // 각 층의 중심 위치와 크기
@@ -403,7 +309,6 @@ function drawTree(viewMatrix) {
         [2, 0.22, 280, "yellow"]
     ];
 
-    // 장식 색상 정보
     var decoColors = {
         red: [redAmbient, redDiffuse, redSpecular],
         blue: [blueAmbient, blueDiffuse, blueSpecular],
@@ -423,7 +328,6 @@ function drawTree(viewMatrix) {
 
         var t = deco[1];
 
-        // 각도를 라디안으로 변환
         var angle = deco[2] * Math.PI / 180.0;
 
         // 해당 높이의 원뿔 반지름 계산
@@ -433,7 +337,6 @@ function drawTree(viewMatrix) {
         // 장식이 표면에 살짝 걸치도록 설정
         var surfaceOffset = 0.07;
 
-        // 장식 위치 계산
         var x = treeX +
             (radiusX + surfaceOffset) * Math.cos(angle);
 
@@ -444,7 +347,6 @@ function drawTree(viewMatrix) {
         var z = treeZ +
             (radiusZ + surfaceOffset) * Math.sin(angle);
 
-        // 장식 색상
         var color = decoColors[deco[3]];
 
         setMaterial(
@@ -453,12 +355,7 @@ function drawTree(viewMatrix) {
             color[2]
         );
 
-        // 장식 공 출력
-        drawPart(
-            viewMatrix,
-            x, y, z,
-            decoSize, decoSize, decoSize
-        );
+        drawPart(viewMatrix, x, y, z, decoSize, decoSize, decoSize);
     }
 
     // 다음 객체를 위해 구형 메시 버퍼 복구

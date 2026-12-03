@@ -21,11 +21,7 @@ function drawBase(viewMatrix) {
     for (var i = 0; i < baseTiers.length; i++) {
         var tier = baseTiers[i];
         var t = tier.tone;
-        setMaterial(
-            vec4(0.54 * t, 0.28 * t, 0.14 * t, 1),
-            vec4(0.62 * t, 0.34 * t, 0.17 * t, 1),
-            vec4(0.16, 0.11, 0.06, 1)
-        );
+        setMaterial(vec4(0.54 * t, 0.28 * t, 0.14 * t, 1), vec4(0.62 * t, 0.34 * t, 0.17 * t, 1), vec4(0.16, 0.11, 0.06, 1));
         drawSnowballMesh(tier.mesh, viewMatrix, snowballCenterX, tier.y);
     }
     gl.uniform1i(useWoodLoc, 0);

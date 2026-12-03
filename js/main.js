@@ -1,7 +1,6 @@
 
 "use strict";
 
-// WebGL 기본 변수
 var canvas;
 var gl;
 var program;
@@ -26,7 +25,6 @@ var useGlassLoc;
 var vPositionLoc;
 var vNormalLoc;
 
-
 // WebGL 컨텍스트, 셰이더 프로그램, 정점 속성 초기화
 window.onload = function init() {
     canvas = document.getElementById("gl-canvas");
@@ -43,12 +41,7 @@ window.onload = function init() {
     gl.clearColor(10 / 255, 20 / 255, 39 / 255, 1.0);
     gl.enable(gl.DEPTH_TEST);
 
-    // 정점 셰이더와 단편 셰이더를 연결한다.
-    program = initShaders(
-        gl,
-        "vertex-shader",
-        "fragment-shader"
-    );
+    program = initShaders(gl, "vertex-shader", "fragment-shader");
 
     if (!program) {
         console.error("Shader 프로그램 초기화 실패");
@@ -57,30 +50,17 @@ window.onload = function init() {
 
     gl.useProgram(program);
 
-    // 프레임마다 사용할 uniform 위치를 미리 저장한다.
-    modelViewMatrixLoc = gl.getUniformLocation(
-        program, "modelViewMatrix"
-    );
+    modelViewMatrixLoc = gl.getUniformLocation(program, "modelViewMatrix");
 
-    projectionMatrixLoc = gl.getUniformLocation(
-        program, "projectionMatrix"
-    );
+    projectionMatrixLoc = gl.getUniformLocation(program, "projectionMatrix");
 
-    normalMatrixLoc = gl.getUniformLocation(
-        program, "normalMatrix"
-    );
+    normalMatrixLoc = gl.getUniformLocation(program, "normalMatrix");
 
-    useFaceTextureLoc = gl.getUniformLocation(
-        program, "useFaceTexture"
-    );
+    useFaceTextureLoc = gl.getUniformLocation(program, "useFaceTexture");
 
-    useHeadShapeLoc = gl.getUniformLocation(
-        program, "useHeadShape"
-    );
+    useHeadShapeLoc = gl.getUniformLocation(program, "useHeadShape");
 
-    useBellMarkLoc = gl.getUniformLocation(
-        program, "useBellMark"
-    );
+    useBellMarkLoc = gl.getUniformLocation(program, "useBellMark");
 
     useWoodLoc = gl.getUniformLocation(program, "useWood");
     useGlassLoc = gl.getUniformLocation(program, "useGlass");
@@ -90,15 +70,10 @@ window.onload = function init() {
     gl.uniform1i(useHeadShapeLoc, 0);
     gl.uniform1i(useBellMarkLoc, 0);
 
-    // 얼굴 텍스쳐 생성
     createFaceTexture();
 
-    gl.uniform1i(
-        gl.getUniformLocation(program, "faceTexture"),
-        0
-    );
+    gl.uniform1i(gl.getUniformLocation(program, "faceTexture"), 0);
 
-    // 법선 버퍼
     nBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, nBuffer);
 
@@ -106,7 +81,6 @@ window.onload = function init() {
     gl.vertexAttribPointer(vNormalLoc, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(vNormalLoc);
 
-    // 정점 버퍼
     vBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vBuffer);
 
@@ -139,19 +113,12 @@ window.onload = function init() {
     setupMouseZoom(canvas);
 
     // 평행광 방향과 재질의 반짝임 계수를 전달한다.
-    gl.uniform4fv(
-        gl.getUniformLocation(program, "lightPosition"),
-        flatten(lightPosition)
-    );
+    gl.uniform4fv(gl.getUniformLocation(program, "lightPosition"), flatten(lightPosition));
 
-    gl.uniform1f(
-        gl.getUniformLocation(program, "shininess"),
-        materialShininess
-    );
+    gl.uniform1f(gl.getUniformLocation(program, "shininess"), materialShininess);
 
     window.requestAnimFrame(render);
 };
-
 
 // 캔버스 표시 크기에 맞게 그리기 버퍼와 뷰포트를 조정한다.
 function resizeCanvas() {
@@ -171,13 +138,8 @@ function render() {
         updateSnow(deltaSeconds);
     }
 
-    // 색상 버퍼와 깊이 버퍼를 지운다.
-    gl.clear(
-        gl.COLOR_BUFFER_BIT |
-        gl.DEPTH_BUFFER_BIT
-    );
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // lookAt()으로 구한 관측 행렬
     var viewMatrix = getViewMatrix();
 
     // 기울어진 화면에서 유리와 받침대가 차지하는 최대 길이를 구한다.
@@ -196,20 +158,9 @@ function render() {
     var halfHeight = halfShortSide * Math.max(1.0, 1.0 / aspect);
 
     // 관측 볼륨을 화면 비율에 맞춰 구가 타원으로 보이지 않게 한다.
-    projectionMatrix = ortho(
-        -halfWidth,
-        halfWidth,
-        -halfHeight,
-        halfHeight,
-        near + radius,
-        far + radius
-    );
+    projectionMatrix = ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, near + radius, far + radius);
 
-    gl.uniformMatrix4fv(
-        projectionMatrixLoc,
-        false,
-        flatten(projectionMatrix)
-    );
+    gl.uniformMatrix4fv(projectionMatrixLoc, false, flatten(projectionMatrix));
 
     // 불투명한 물체를 먼저 그려 깊이 버퍼를 채운다.
     drawRabbit(viewMatrix);
